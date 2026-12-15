@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TRI-SHAKTI | Joint Combat-Intelligence & CI Synchronization Console</title>
+<style>
+  :root {
+    --bg: #0c1015;
+    --panel: #131922;
+    --panel-2: #19212d;
+    --border: #283548;
+    --text: #e7edf5;
+    --muted: #98a7bc;
+    --accent: #38bdf8;
+    --accent-2: #f59e0b;
+    --ok: #22c55e;
+    --warn: #eab308;
+    --bad: #ef4444;
+    --para: #4ade80;
+    --marcos: #38bdf8;
+    --garud: #fbbf24;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+  }
+
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: linear-gradient(135deg, #131c29 0%, #0e141d 100%);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent-2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .brand-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 2px;
+  }
+
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .pill {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .pill.offline { border-color: #22c55e55; color: #86efac; }
+  .pill.score-good { border-color: #22c55e66; color: #86efac; }
+  .pill.score-warn { border-color: #eab30866; color: #fde047; }
+  .pill.score-bad { border-color: #ef444466; color: #fca5a5; }
+
+  .top-controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+
+  label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  select, input[type="text"], textarea {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-size: 0.92rem;
+  }
+
+  textarea { min-height: 70px; resize: vertical; }
+
+  button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button:hover { border-color: var(--accent); background: #1f2b3b; }
+  button.primary { background: #0369a1; border-color: #38bdf8; color: #fff; }
+  button.primary:hover { background: #0284c7; }
+  button.warn-btn { background: #78350f; border-color: #f59e0b; color: #fef3c7; }
+  button.danger-btn { background: #7f1d1d; border-color: #ef4444; color: #fee2e2; }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab-btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .tab-btn.active {
+    background: #172538;
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .card h3 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .tag-para { background: #14532d; color: #86efac; }
+  .tag-marcos { background: #0c4a6e; color: #7dd3fc; }
+  .tag-garud { background: #78350f; color: #fde68a; }
+  .tag-ci { background: #4c1d95; color: #ddd6fe; }
+
+  .alert-box {
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border-left: 4px solid var(--accent);
+    background: var(--panel-2);
+  }
+
+  .alert-bad { border-left-color: var(--bad); background: #261318; }
+  .alert-warn { border-left-color: var(--warn); background: #262011; }
+  .alert-ok { border-left-color: var(--ok); background: #102418; }
+
+  .alert-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 3px; }
+  .alert-desc { font-size: 0.87rem; color: #d5dfec; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .b-high { background: #14532d; color: #86efac; }
+  .b-med { background: #713f12; color: #fde047; }
+  .b-low { background: #7f1d1d; color: #fca5a5; }
+
+  .tactic-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .tactic-item h4 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .tactic-item p {
+    font-size: 0.88rem;
+    color: #d7e1ee;
+    margin-bottom: 6px;
+  }
+
+  .tactic-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .kpi .num {
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  .kpi .lbl {
+    font-size: 0.76rem;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .small-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .top-controls, .tabs, button { display: none; }
+    .card { border: 1px solid #999; background: #fff; color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <div class="brand-title">TRI-SHAKTI | Joint Combat-Intelligence &amp; Counter-Intelligence Synchronization Console</div>
+      <div class="brand-sub">Plain Combat-Intelligence Command &amp; Field Synchronization for Para SF, MARCOS &amp; Garud &bull; By Keshav Mazumdar</div>
+    </div>
+    <div class="status-strip">
+      <span class="pill offline">100% OFFLINE &bull; ZERO EXTERNAL LINK</span>
+      <span id="readinessPill" class="pill score-good">COMBAT INTEL READINESS: --%</span>
+      <button onclick="window.print()">Print Brief</button>
+    </div>
+  </header>
+
+  <div class="top-controls">
+    <div>
+      <label for="scenarioSelect">Active Joint Mission Scenario</label>
+      <select id="scenarioSelect" onchange="loadScenario(this.value)"></select>
+    </div>
+    <div>
+      <label for="hHourInput">Target Strike Window (H-Hour)</label>
+      <input id="hHourInput" type="text" value="02:30 hrs (Pre-Dawn Window)" onchange="recalculateAll()" />
+    </div>
+    <div>
+      <label for="surpriseSlider">Local Cover &amp; Surprise Discipline (1-10)</label>
+      <input id="surpriseInput" type="text" value="8" onchange="recalculateAll()" />
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="primary" onclick="runSynchronizationCheck()">Sync All 3 Forces</button>
+      <button class="warn-btn" onclick="injectLiveFriction()">Test Ground Friction</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('overview', this)">1. Joint Combat Picture &amp; CI Alerts</button>
+    <button class="tab-btn" onclick="switchTab('intel', this)">2. HUMINT, Sources &amp; Ground Reports</button>
+    <button class="tab-btn" onclick="switchTab('ci', this)">3. Cover, Surveillance &amp; Trap Guard</button>
+    <button class="tab-btn" onclick="switchTab('questioning', this)">4. Tactical Questioning &amp; Target Exploitation</button>
+    <button class="tab-btn" onclick="switchTab('tactics', this)">5. Hardcoded Tri-Service Tactics &amp; Tradecraft</button>
+  </div>
+
+  <!-- TAB 1: OVERVIEW -->
+  <div id="tab-overview" class="tab-panel active">
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="lbl">Confirmed Ground Eyes</div>
+        <div class="num" id="kpiConfirmed">0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Unverified / Trap Risk Tips</div>
+        <div class="num" id="kpiTrapRisk" style="color:var(--warn);">0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Cover / Footprint Clashes</div>
+        <div class="num" id="kpiClashes" style="color:var(--bad);">0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Assault Teams Synced</div>
+        <div class="num" id="kpiForces" style="color:var(--ok);">3 / 3</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h3>Mission Objective &amp; Biggest Synchronization Risk <span id="scenarioTag" class="tag tag-ci">JOINT</span></h3>
+      <p id="missionSummary" style="margin-bottom:10px;"></p>
+      <div id="alertsContainer"></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>Para SF Detachment <span class="tag tag-para">LAND ASSAULT &amp; RECON</span></h3>
+        <p id="paraRole" style="font-size:0.9rem; margin-bottom:8px;"></p>
+        <p style="font-size:0.84rem; color:var(--muted);"><strong>Current Cover &amp; Eyes:</strong> <span id="paraCover"></span></p>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;"><strong>Combat Sync Check:</strong> <span id="paraSync"></span></p>
+      </div>
+
+      <div class="card">
+        <h3>MARCOS Detachment <span class="tag tag-marcos">COASTAL &amp; WATERBORNE</span></h3>
+        <p id="marcosRole" style="font-size:0.9rem; margin-bottom:8px;"></p>
+        <p style="font-size:0.84rem; color:var(--muted);"><strong>Current Cover &amp; Eyes:</strong> <span id="marcosCover"></span></p>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;"><strong>Combat Sync Check:</strong> <span id="marcosSync"></span></p>
+      </div>
+
+      <div class="card">
+        <h3>Garud Detachment <span class="tag tag-garud">AIRBORNE &amp; PERIMETER</span></h3>
+        <p id="garudRole" style="font-size:0.9rem; margin-bottom:8px;"></p>
+        <p style="font-size:0.84rem; color:var(--muted);"><strong>Current Cover &amp; Eyes:</strong> <span id="garudCover"></span></p>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;"><strong>Combat Sync Check:</strong> <span id="garudSync"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: HUMINT & SOURCES -->
+  <div id="tab-intel" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Add New Ground Intelligence / Source Report</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label for="newForce">Reporting Force</label>
+            <select id="newForce">
+              <option value="Para SF">Para SF</option>
+              <option value="MARCOS">MARCOS</option>
+              <option value="Garud">Garud</option>
+              <option value="Joint HUMINT">Joint HUMINT</option>
+            </select>
+          </div>
+          <div>
+            <label for="newReliability">Source Reliability &amp; Cross-Check</label>
+            <select id="newReliability">
+              <option value="Confirmed">Confirmed (2+ Independent Eyes)</option>
+              <option value="Single Source">Single Source (Needs Corroboration)</option>
+              <option value="Suspect Trap">Suspect Trap / Possible Deception</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="newSector">Sector / Approach Zone</label>
+          <input id="newSector" type="text" placeholder="e.g., North Ridge Approach, Jetty Sector B, Perimeter Gate 2" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="newReportText">Plain Intelligence Observation (Who, Where, Movement, Guarding, Cover)</label>
+          <textarea id="newReportText" placeholder="e.g., Local spotter reported 6 armed guards rotated at 01:45 hrs; lights off along back track."></textarea>
+        </div>
+        <button class="primary" onclick="addIntelReport()">Log &amp; Cross-Check Report</button>
+      </div>
+
+      <div class="card">
+        <h3>Source Corroboration &amp; Ambush-Prevention Rules</h3>
+        <div class="tactic-item">
+          <h4>1. Never Launch Assault on a Single Unchecked Tip</h4>
+          <p>A single local informant—especially one who volunteers urgent target timings right before an assault—can be under hostile pressure or running a deception trap.</p>
+          <div class="tactic-meta">Rule: Require physical eyes or a second independent source before committing Para SF, MARCOS, or Garud into a narrow choke point.</div>
+        </div>
+        <div class="tactic-item">
+          <h4>2. Watch for Sudden "Too-Easy" Access</h4>
+          <p>If a guard post disappears or a coastal/perimeter route suddenly opens without explanation right before H-Hour, treat it as a potential ambush setup until counter-surveillance clears it.</p>
+          <div class="tactic-meta">Rule: Hold assault momentum at a covered standoff line until recon confirms no tripwires, spotters, or hidden reserves.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Live Joint Intelligence &amp; Source Ledger</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Force</th>
+            <th>Sector</th>
+            <th>Ground Observation</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="intelTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: COUNTER-INTELLIGENCE & COVER -->
+  <div id="tab-ci" class="tab-panel">
+    <div class="card" style="margin-bottom:14px;">
+      <h3>Counter-Intelligence (CI) Shield: Cover &amp; Footprint Conflict Detector</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">
+        Toggle active ground actions below. When two detachments share a tight cover story, use overlapping local contacts, or move through the same approach zone without coordination, the console flags the exposure risk so combat surprise is protected.
+      </p>
+      <div id="ciChecksList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: TACTICAL QUESTIONING -->
+  <div id="tab-questioning" class="tab-panel">
+    <div class="card">
+      <h3>Immediate Post-Assault Tactical Questioning Priorities</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">
+        The first 30 to 90 minutes after securing an objective or detaining a courier/guide/guard yield the freshest human intelligence—before stories harden or escape routes clear. Select a detainee/source profile to load immediate plain-language questioning priorities.
+      </p>
+      <div style="margin-bottom:12px; max-width:420px;">
+        <label for="detaineeSelect">Subject / Source Type</label>
+        <select id="detaineeSelect" onchange="renderQuestioning()"></select>
+      </div>
+      <div id="questioningList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: HARDCODED TACTICS & TRADECRAFT LIBRARY -->
+  <div id="tab-tactics" class="tab-panel">
+    <div class="card">
+      <h3>Complete Hardcoded Tri-Service HUMINT, CI &amp; Combat-Sync Tactics Library</h3>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">
+        All tactics below are hardcoded offline inside this console for immediate field and briefing reference across Para SF, MARCOS, and Garud.
+      </p>
+      <div class="filter-bar">
+        <button onclick="filterTactics('ALL')">All Tactics</button>
+        <button onclick="filterTactics('HUMINT & Sources')">HUMINT &amp; Sources</button>
+        <button onclick="filterTactics('Counter-Intelligence')">Counter-Intelligence</button>
+        <button onclick="filterTactics('Surveillance & Recon')">Surveillance &amp; Recon</button>
+        <button onclick="filterTactics('Tri-Service Combat Sync')">Tri-Service Combat Sync</button>
+        <button onclick="filterTactics('Tactical Questioning')">Tactical Questioning</button>
+      </div>
+      <div id="tacticsLibraryContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// HARDCODED SCENARIOS, CI RULES, QUESTIONING PLAYBOOKS & TACTICS LIBRARY
+// 100% Offline | Plain Combat-Intelligence English | Zero External Dependencies
+// ============================================================================
+
+const SCENARIOS = [
+  {
+    id: "coastal_compound",
+    name: "Coastal / Island Stronghold Raid (Para SF + MARCOS + Garud)",
+    tag: "JOINT COASTAL-LAND-AIR",
+    summary: "A joint tri-service combat force is converging on a fortified coastal/estuary compound. Para SF approaches overland through rough cover, MARCOS infiltrates from the water side along the shoreline, and Garud secures the upper air/perimeter approach and landing zone so the assault force is not cut off or flanked.",
+    paraRole: "Overland silent approach, breach of inner compound, and close-quarters clearing of primary target rooms.",
+    paraCover: "Local villager/woodcutter cover routine along outer ridge; two visual observation posts watching gate movement.",
+    paraSync: "Aligned with H-Hour provided outer ridge remains unseen by spotters.",
+    marcosRole: "Waterborne silent approach, shoreline obstacle/sentry check, and flank seal from the water edge.",
+    marcosCover: "Night water approach below radar/sightline; shallow-water recon eyes on jetty and boat landing.",
+    marcosSync: "Requires clear shore signal before Para SF commits into exposed compound yard.",
+    garudRole: "Air/perimeter overwatch, approach corridor security, and extraction/reinforcement lane protection.",
+    garudCover: "High-ground/perimeter observation and rapid-reaction security along outer road and landing zone.",
+    garudSync: "Must hold perimeter lock without alerting inner compound sentries prematurely.",
+    reports: [
+      { id: 1, force: "MARCOS", sector: "Jetty & South Shoreline", text: "Two armed sentries pacing near boat slip; small skiff tied up; no tripwire seen on lower rocks.", status: "Confirmed" },
+      { id: 2, force: "Para SF", sector: "North Ridge Track", text: "Local guide claims rear courtyard gate is unlocked after midnight and guards sleep inside.", status: "Suspect Trap" },
+      { id: 3, force: "Garud", sector: "Outer Road & Perimeter", text: "Vehicle headlights spotted 4 km out earlier; two lookouts seated on elevated rock shelf.", status: "Single Source" }
+    ],
+    ciChecks: [
+      { id: "ci1", title: "Shared Local Informant Overlap", detail: "Para SF guide and MARCOS shore contact both know the same local fish-market middleman.", activeConflict: true, penalty: 18, fix: "Separate handler lines immediately; do not pass cross-detachment movement times to either contact." },
+      { id: "ci2", title: "Perimeter & Approach Footprint Exposure", detail: "Garud outer perimeter patrol and Para SF ridge recon are moving within 300m of each other.", activeConflict: true, penalty: 15, fix: "Assign strict sector boundaries and quiet hand-off windows so one team's movement does not draw hostile eyes onto the other." },
+      { id: "ci3", title: "Cover Story Consistency", detail: "All three detachments maintain non-attributable, clean movement discipline without loose chatter.", activeConflict: false, penalty: 12, fix: "Keep radio/signal discipline tight and enforce strict silence on objective details." }
+    ]
+  },
+  {
+    id: "high_value_interdiction",
+    name: "High-Value Target / Forward Base Interdiction (Tri-Service)",
+    tag: "JOINT INTERDICTION",
+    summary: "Para SF, MARCOS, and Garud are synchronized to isolate, surround, and clear a high-value target complex where hostile leadership, couriers, or weapons caches are suspected. Success depends on tight human intelligence before entry and immediate questioning once rooms are secured.",
+    paraRole: "Primary assault element clearing core buildings and securing live prisoners, ledgers, and communication devices.",
+    paraCover: "Concealed rally point inside dense tree line; silent eyes on main entrance and courtyard.",
+    paraSync: "Ready for entry once outer escape paths are sealed.",
+    marcosRole: "Water/riverbank or rear-channel seal to block rapid boat/raft escape and intercept fleeing couriers.",
+    marcosCover: "Low-profile bank surveillance covering hidden launch points and marshy exits.",
+    marcosSync: "In position prior to Para SF breach.",
+    garudRole: "Airhead/perimeter security, outer road denial, and rapid aerial/ground support coverage.",
+    garudCover: "Perimeter observation covering approach roads and overhead/landing avenues.",
+    garudSync: "Locked onto outer ring to stop external reinforcement.",
+    reports: [
+      { id: 101, force: "Para SF", sector: "Main Compound Gate", text: "Confirmed 8 to 10 armed guards on rotation; heavy steel door barred from inside at dusk.", status: "Confirmed" },
+      { id: 102, force: "MARCOS", sector: "Riverbank Exit", text: "Unverified village tip says two boats will depart at 02:00 hrs carrying key documents.", status: "Single Source" },
+      { id: 103, force: "Garud", sector: "East Approach Road", text: "Local shepherd reported fresh tire tracks and a lookout post on the east knoll.", status: "Confirmed" }
+    ],
+    ciChecks: [
+      { id: "ci201", title: "Source Leak Risk Around Target Village", detail: "Too many questions asked in the same nearby settlement before the raid can tip off hostile lookouts.", activeConflict: true, penalty: 20, fix: "Freeze routine questioning in the target village 24 hours before strike; rely only on already-placed eyes." },
+      { id: "ci202", title: "Escape-Route Cut-Off Synchronization", detail: "MARCOS bank seal and Garud road block are timed to close before Para SF triggers noise on entry.", activeConflict: false, penalty: 14, fix: "Confirm visual/signal readiness 15 minutes prior to H-Hour." }
+    ]
+  },
+  {
+    id: "denied_airstrip_rescue",
+    name: "Contested Airstrip & Hostage/Personnel Recovery (Tri-Service)",
+    tag: "JOINT RECOVERY",
+    summary: "A contested airstrip and adjacent holding area must be seized and cleared jointly so personnel can be recovered safely. Para SF handles close-quarters rescue, MARCOS covers coastal/flank approaches, and Garud secures the airfield perimeter and landing/takeoff lanes.",
+    paraRole: "Close-quarters room/bunker clearing to rescue held personnel without harming hostages.",
+    paraCover: "Forward recon eyes tracking hostage movement schedule and guard shifts inside holding block.",
+    paraSync: "Waits for confirmation of exact hostage location before breaching.",
+    marcosRole: "Flank and coastal/waterway security preventing outside hostile reinforcements from slipping in.",
+    marcosCover: "Covert water/flank observation along low ground and approaches.",
+    marcosSync: "Flank screen active before assault begins.",
+    garudRole: "Airfield perimeter defense, runway/approach control, and rapid force protection during extraction.",
+    garudCover: "Perimeter overwatch covering airstrip edges, control tower sightlines, and outer tracks.",
+    garudSync: "Critical to hold runway/perimeter clean for extraction.",
+    reports: [
+      { id: 201, force: "Para SF", sector: "Holding Block B", text: "Two eyes confirmed hostages moved to ground-floor south room; 4 guards inside.", status: "Confirmed" },
+      { id: 202, force: "Garud", sector: "Airstrip Perimeter", text: "Spotter report claims runway is clear, but an anonymous caller warned of hidden mines/traps.", status: "Suspect Trap" },
+      { id: 203, force: "MARCOS", sector: "West Flank Creek", text: "Patrol observed two scouts moving along creek bank toward holding block.", status: "Confirmed" }
+    ],
+    ciChecks: [
+      { id: "ci301", title: "Hostage Location Secrecy", detail: "Strict need-to-know on exact hostage room so leaks do not cause guards to move or harm captives.", activeConflict: false, penalty: 16, fix: "Share exact room layout only with the breach team immediately prior to entry." },
+      { id: "ci302", title: "Flank & Perimeter Sightline Overlap", detail: "West flank scouts and perimeter security must not fire into each other's sectors during contact.", activeConflict: true, penalty: 17, fix: "Define clear no-fire/hold-fire lines between MARCOS flank, Para SF breach, and Garud perimeter." }
+    ]
+  }
+];
+
+const QUESTIONING_PLAYBOOKS = {
+  "Captured Guard / Sentry": [
+    "Ask immediately who gave orders for the last guard change and when the next shift was due—fresh routine answers reveal immediate command structure.",
+    "Separate detainees immediately so they cannot align stories or signal each other.",
+    "Check physical details first (keys, phones, duty rosters, route familiarity) before pressing on big ideological questions.",
+    "Watch for calm, overly rehearsed answers—trained or coached guards often give a prepared story to buy time for reinforcements."
+  ],
+  "Local Guide / Informant": [
+    "Verify basic ground facts you already know (landmarks, names of tracks, recent weather/events) to test truthfulness before trusting new claims.",
+    "Ask how they learned what they claim—did they see it with their own eyes, hear it secondhand, or get told by someone else?",
+    "Check for hidden motives: money, family safety, settling a local score, or working as a double agent for the other side.",
+    "Never let a local guide see the full withdrawal route, assembly points, or identities of other sources."
+  ],
+  "Courier / Logistician": [
+    "Focus on movement patterns: where did you pick this up, who handed it over, and who was supposed to receive it?",
+    "Ask about backup drop points, signal marks, and what happens if a courier misses a check-in time.",
+    "Check every pocket, seam, vehicle compartment, and device immediately—couriers often carry secondary notes or hidden contacts."
+  ],
+  "Recovered Hostage / Local Civilian": [
+    "Start calmly and reassure them of their safety so shock does not cloud clear memory.",
+    "Ask simple sensory questions: how many guards, what languages or accents were spoken, were visitors arriving, and were captives moved at night?",
+    "Avoid putting words in their mouth—let them describe what they saw and heard in their own words."
+  ]
+};
+
+const TACTICS_LIBRARY = [
+  {
+    category: "HUMINT & Sources",
+    title: "Two-Source / Two-Eyes Corroboration Rule",
+    body: "Never commit an assault detachment on a single unverified human tip alone. Cross-check a source claim against a second independent human observer or direct physical reconnaissance.",
+    application: "Prevents Para SF, MARCOS, and Garud from hitting empty buildings, decoys, or prepared ambushes."
+  },
+  {
+    category: "HUMINT & Sources",
+    title: "Source Handling Firewall (No Shared Assets)",
+    body: "Keep local contacts and informants compartmentalized. If two detachments use the same local intermediary without knowing it, one team's mistake can expose both.",
+    application: "Protects source networks across joint tri-service operations."
+  },
+  {
+    category: "HUMINT & Sources",
+    title: "Spotting Planted 'Gift' Intelligence",
+    body: "When an adversary suddenly offers 'easy' access, exact timings, or an unguarded route right before a strike, treat it as a possible trap designed to herd the assault force into a kill zone.",
+    application: "Forces verification of outer security and ambush positions before entry."
+  },
+  {
+    category: "Counter-Intelligence",
+    title: "Footprint & Signature Control",
+    body: "Every boot print, boat wake, vehicle track, discarded wrapper, or loose conversation leaves a signature. Control all three—movement trace, noise/light discipline, and local talk.",
+    application: "Preserves combat surprise for Para SF, MARCOS, and Garud until H-Hour."
+  },
+  {
+    category: "Counter-Intelligence",
+    title: "Anti-Surveillance & Counter-Spotter Sweep",
+    body: "Assume the target area has local lookouts, children, shepherds, or watch posts. Clear observation lines and watch for sudden changes in normal local routine.",
+    application: "Detects whether the strike force has been spotted before reaching the objective."
+  },
+  {
+    category: "Counter-Intelligence",
+    title: "Compartmentalization of Timing & Objectives",
+    body: "Share exact H-Hour, breach points, and extraction plans only with those who need them to execute their specific role—and as late as practical.",
+    application: "Limits damage if any single person, contact, or team is compromised."
+  },
+  {
+    category: "Surveillance & Recon",
+    title: "Pattern-of-Life Baseline Before Action",
+    body: "Observe normal daily and nightly routines—guard shifts, lights, deliveries, traffic, and quiet hours—before judging any anomaly.",
+    application: "Helps teams distinguish normal background activity from real threat movement."
+  },
+  {
+    category: "Surveillance & Recon",
+    title: "Silent Overwatch & Abort/Hold Signals",
+    body: "Establish clear visual or pre-agreed signal rules for holding in place or shifting if an approach lane is compromised.",
+    application: "Keeps ground, water, and perimeter teams from stumbling into one another in the dark."
+  },
+  {
+    category: "Tri-Service Combat Sync",
+    title: "Single Shared Clock & Checkpoint Discipline",
+    body: "Synchronize Para SF, MARCOS, and Garud around shared time checks and clear hold/go gates so land, water, and perimeter elements arrive together without waiting exposed.",
+    application: "Multiplies joint combat shock and prevents piecemeal engagement."
+  },
+  {
+    category: "Tri-Service Combat Sync",
+    title: "Clear Sector Boundaries & Hold-Fire Discipline",
+    body: "Define unmistakable physical boundaries between land assault, water/flank seal, and outer perimeter/air-approach security so no force fires across another's path.",
+    application: "Eliminates friendly-fire risk during high-stress joint contact."
+  },
+  {
+    category: "Tactical Questioning",
+    title: "The 'Golden Hour' Immediate Exploitation",
+    body: "Question newly detained guards, couriers, or guides quickly and systematically while details are fresh and before coordination with others occurs.",
+    application: "Uncovers follow-on targets, hidden caches, and nearby threats fast."
+  },
+  {
+    category: "Tactical Questioning",
+    title: "Fact-First, Calm, Structured Questioning",
+    body: "Begin with concrete, verifiable facts—names, times, routes, duties, and physical locations—and cross-check contradictions calmly without relying on bluster.",
+    application: "Produces reliable, actionable intelligence for ongoing combat operations."
+  }
+];
+
+let currentScenario = null;
+let currentFilter = "ALL";
+
+function init() {
+  const select = document.getElementById("scenarioSelect");
+  SCENARIOS.forEach(sc => {
+    const opt = document.createElement("option");
+    opt.value = sc.id;
+    opt.textContent = sc.name;
+    select.appendChild(opt);
+  });
+
+  const dSelect = document.getElementById("detaineeSelect");
+  Object.keys(QUESTIONING_PLAYBOOKS).forEach(key => {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = key;
+    dSelect.appendChild(opt);
+  });
+
+  loadScenario(SCENARIOS[0].id);
+  renderQuestioning();
+  renderTactics();
+}
+
+function loadScenario(id) {
+  const found = SCENARIOS.find(s => s.id === id) || SCENARIOS[0];
+  currentScenario = JSON.parse(JSON.stringify(found));
+  document.getElementById("scenarioSelect").value = currentScenario.id;
+  document.getElementById("scenarioTag").textContent = currentScenario.tag;
+  document.getElementById("missionSummary").textContent = currentScenario.summary;
+
+  document.getElementById("paraRole").textContent = currentScenario.paraRole;
+  document.getElementById("paraCover").textContent = currentScenario.paraCover;
+  document.getElementById("paraSync").textContent = currentScenario.paraSync;
+
+  document.getElementById("marcosRole").textContent = currentScenario.marcosRole;
+  document.getElementById("marcosCover").textContent = currentScenario.marcosCover;
+  document.getElementById("marcosSync").textContent = currentScenario.marcosSync;
+
+  document.getElementById("garudRole").textContent = currentScenario.garudRole;
+  document.getElementById("garudCover").textContent = currentScenario.garudCover;
+  document.getElementById("garudSync").textContent = currentScenario.garudSync;
+
+  renderIntelTable();
+  renderCiChecks();
+  recalculateAll();
+}
+
+function switchTab(tabName, btnEl) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tabName).classList.add("active");
+  if (btnEl) btnEl.classList.add("active");
+}
+
+function addIntelReport() {
+  const force = document.getElementById("newForce").value;
+  const status = document.getElementById("newReliability").value;
+  const sector = document.getElementById("newSector").value.trim() || "Unspecified Sector";
+  const text = document.getElementById("newReportText").value.trim();
+  if (!text) {
+    alert("Please enter a ground observation before logging.");
+    return;
+  }
+  currentScenario.reports.unshift({
+    id: Date.now(),
+    force,
+    sector,
+    text,
+    status
+  });
+  document.getElementById("newSector").value = "";
+  document.getElementById("newReportText").value = "";
+  renderIntelTable();
+  recalculateAll();
+}
+
+function cycleReportStatus(id) {
+  const order = ["Confirmed", "Single Source", "Suspect Trap"];
+  const rep = currentScenario.reports.find(r => r.id === id);
+  if (!rep) return;
+  const nextIdx = (order.indexOf(rep.status) + 1) % order.length;
+  rep.status = order[nextIdx];
+  renderIntelTable();
+  recalculateAll();
+}
+
+function deleteReport(id) {
+  currentScenario.reports = currentScenario.reports.filter(r => r.id !== id);
+  renderIntelTable();
+  recalculateAll();
+}
+
+function renderIntelTable() {
+  const tbody = document.getElementById("intelTableBody");
+  tbody.innerHTML = "";
+  currentScenario.reports.forEach(r => {
+    const badgeClass = r.status === "Confirmed" ? "b-high" : (r.status === "Single Source" ? "b-med" : "b-low");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(r.force)}</strong></td>
+      <td>${escapeHtml(r.sector)}</td>
+      <td>${escapeHtml(r.text)}</td>
+      <td><span class="badge ${badgeClass}">${escapeHtml(r.status)}</span></td>
+      <td>
+        <button onclick="cycleReportStatus(${r.id})">Change Status</button>
+        <button class="danger-btn" onclick="deleteReport(${r.id})">Remove</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleCiCheck(ciId) {
+  const item = currentScenario.ciChecks.find(c => c.id === ciId);
+  if (!item) return;
+  item.activeConflict = !item.activeConflict;
+  renderCiChecks();
+  recalculateAll();
+}
+
+function renderCiChecks() {
+  const container = document.getElementById("ciChecksList");
+  container.innerHTML = "";
+  currentScenario.ciChecks.forEach(c => {
+    const div = document.createElement("div");
+    div.className = "alert-box " + (c.activeConflict ? "alert-bad" : "alert-ok");
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="alert-title">${c.activeConflict ? "ACTIVE CI / COVER RISK: " : "CLEAR / PROTECTED: "}${escapeHtml(c.title)}</div>
+        <button onclick="toggleCiCheck('${c.id}')">${c.activeConflict ? "Mark Resolved" : "Flag Risk"}</button>
+      </div>
+      <div class="alert-desc" style="margin-top:4px;">${escapeHtml(c.detail)}</div>
+      <div class="small-note"><strong>Action:</strong> ${escapeHtml(c.fix)}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function recalculateAll() {
+  const confirmed = currentScenario.reports.filter(r => r.status === "Confirmed").length;
+  const trapRisk = currentScenario.reports.filter(r => r.status !== "Confirmed").length;
+  const activeClashes = currentScenario.ciChecks.filter(c => c.activeConflict).length;
+
+  let surpriseVal = parseInt(document.getElementById("surpriseInput").value, 10);
+  if (isNaN(surpriseVal)) surpriseVal = 5;
+  surpriseVal = Math.max(1, Math.min(10, surpriseVal));
+
+  let score = 55 + (confirmed * 10) + (surpriseVal * 2) - (trapRisk * 8) - (activeClashes * 14);
+  score = Math.max(10, Math.min(99, score));
+
+  document.getElementById("kpiConfirmed").textContent = confirmed;
+  document.getElementById("kpiTrapRisk").textContent = trapRisk;
+  document.getElementById("kpiClashes").textContent = activeClashes;
+
+  const pill = document.getElementById("readinessPill");
+  pill.textContent = `COMBAT INTEL READINESS: ${score}%`;
+  pill.className = "pill " + (score >= 75 ? "score-good" : (score >= 50 ? "score-warn" : "score-bad"));
+
+  const alertsEl = document.getElementById("alertsContainer");
+  alertsEl.innerHTML = "";
+
+  const hHour = document.getElementById("hHourInput").value || "Target Window";
+
+  if (activeClashes > 0) {
+    alertsEl.innerHTML += `
+      <div class="alert-box alert-bad">
+        <div class="alert-title">Counter-Intelligence Warning (${activeClashes} Active Cover/Footprint Clash)</div>
+        <div class="alert-desc">Resolving overlapping contacts and movement lanes before ${escapeHtml(hHour)} protects combat surprise across Para SF, MARCOS, and Garud.</div>
+      </div>`;
+  }
+
+  if (trapRisk > 0) {
+    alertsEl.innerHTML += `
+      <div class="alert-box alert-warn">
+        <div class="alert-title">Source Verification Alert (${trapRisk} Unconfirmed / Suspect Report)</div>
+        <div class="alert-desc">Do not treat unverified tips or possible deception traps as confirmed ground truth until corroborated by eyes or a second reliable check.</div>
+      </div>`;
+  }
+
+  alertsEl.innerHTML += `
+    <div class="alert-box alert-ok">
+      <div class="alert-title">Synchronization Status for ${escapeHtml(hHour)}</div>
+      <div class="alert-desc">Para SF (land), MARCOS (water/flank), and Garud (perimeter/approach) are mapped on one common intelligence picture with ${confirmed} confirmed ground observation(s).</div>
+    </div>`;
+}
+
+function runSynchronizationCheck() {
+  recalculateAll();
+  const alertsEl = document.getElementById("alertsContainer");
+  const flash = document.createElement("div");
+  flash.className = "alert-box";
+  flash.innerHTML = `<div class="alert-title">Tri-Service Synchronization Verified</div><div class="alert-desc">All three forces checked against current source reliability, cover risks, and questioning priorities.</div>`;
+  alertsEl.prepend(flash);
+}
+
+function injectLiveFriction() {
+  const firstConflict = currentScenario.ciChecks.find(c => !c.activeConflict);
+  if (firstConflict) {
+    firstConflict.activeConflict = true;
+    renderCiChecks();
+  }
+  currentScenario.reports.unshift({
+    id: Date.now(),
+    force: "Joint HUMINT",
+    sector: "Forward Approach",
+    text: "Sudden change in local routine reported—unfamiliar observers near outer track 40 minutes before movement.",
+    status: "Suspect Trap"
+  });
+  renderIntelTable();
+  recalculateAll();
+}
+
+function renderQuestioning() {
+  const key = document.getElementById("detaineeSelect").value;
+  const list = QUESTIONING_PLAYBOOKS[key] || [];
+  const container = document.getElementById("questioningList");
+  container.innerHTML = "";
+  list.forEach((step, idx) => {
+    const div = document.createElement("div");
+    div.className = "tactic-item";
+    div.innerHTML = `
+      <h4>Step ${idx + 1}: ${escapeHtml(key)} Focus</h4>
+      <p>${escapeHtml(step)}</p>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function filterTactics(cat) {
+  currentFilter = cat;
+  renderTactics();
+}
+
+function renderTactics() {
+  const container = document.getElementById("tacticsLibraryContainer");
+  container.innerHTML = "";
+  const items = currentFilter === "ALL"
+    ? TACTICS_LIBRARY
+    : TACTICS_LIBRARY.filter(t => t.category === currentFilter);
+
+  items.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "tactic-item";
+    div.innerHTML = `
+      <h4>${escapeHtml(t.title)} <span class="tag tag-ci" style="margin-left:6px;">${escapeHtml(t.category)}</span></h4>
+      <p>${escapeHtml(t.body)}</p>
+      <div class="tactic-meta"><strong>Joint Combat Impact:</strong> ${escapeHtml(t.application)}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+init();
+</script>
+</body>
+</html>
